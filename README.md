@@ -18,7 +18,7 @@ Encontramos cinco tipos de sujeira na base. Para cada um, registramos no noteboo
 | `transferencia` escrita de 4 jeitos (24 linhas) | Padronizar em minúsculas e sem acento | Apagar jogaria fora transações válidas, e o `get_dummies` criaria uma coluna para cada grafia |
 | 9 linhas sem `categoria` | Preencher com `desconhecida` | O resto da linha é bom, e `outros` afirmaria uma categoria que não conhecemos |
 | 9 linhas sem `valor` | Apagar | Não dá para inventar o valor de uma movimentação, e nenhuma dessas linhas é fraude |
-| 2 idades de 212 anos | Trocar pela mediana das idades válidas | É erro de cadastro, e o restante da transação é aproveitável |
+| 2 idades de 212 anos | Trocar pela idade da mesma conta nas outras transações (33 e 28 anos) | É erro de cadastro, e a própria conta mostra a idade real da titular |
 | 2 contagens de `-1` em `transacoes_24h` | Trocar pela mediana das contagens válidas | Uma conta não faz um número negativo de operações |
 
 Os campos de conta de destino ficam vazios em saques e depósitos. Isso é esperado, então mantivemos essas linhas e preenchemos `idade_conta_destino_dias` com `-1`, que significa "não se aplica". Preencher com 0 faria parecer uma conta criada hoje.
