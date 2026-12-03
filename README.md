@@ -107,16 +107,20 @@ Escolhemos a Árvore como modelo oficial, pelo recall. No nosso golpe saem de R$
 
 ## Parte 5: modelo em uso
 
-Escrevemos a função `analisar_transacao(dados)`, que recebe uma transação em um dicionário, repete as transformações do treino e devolve a decisão com o risco estimado. Testamos com quatro transações inventadas:
+Treinamos a Árvore de Decisão escolhida (`max_depth=4`) com todas as 1.283 transações limpas e salvamos o modelo em `ml/modelo_fraude.joblib`, junto com a lista de colunas usada no treino em `ml/colunas.joblib`.
 
-| Caso | Resultado | Risco |
+A função `prever(transacao)` carrega os dois arquivos, recebe uma transação em um dicionário, repete as transformações do treino e devolve um dicionário com a decisão (`suspeita`, 1 para bloquear) e a probabilidade de fraude. As transformações são: criar `valor_redondo`, preencher `idade_conta_destino_dias` com `-1` quando não há conta de destino, aplicar `get_dummies` e alinhar as colunas com as do treino.
+
+Testamos com quatro transações:
+
+| Caso | Resultado | Probabilidade |
 |---|---|---|
-| R$ 3.000 redondos para conta de 45 dias | Bloqueada | 100% |
-| R$ 482,74 para conta criada há 2 dias | Bloqueada | 100% |
-| R$ 172,92 de mercado para conta de 495 dias | Aprovada | 0,2% |
-| R$ 500 redondos para conta de 993 dias | Aprovada | 0,0% |
+| Pix de R$ 3.000 (valor redondo) para conta de 45 dias | Bloqueada | 1,0 |
+| Pix de R$ 482,74 para conta criada há 2 dias | Bloqueada | 1,0 |
+| Pix de R$ 172,92 de mercado para conta de 495 dias | Aprovada | 0,0032 |
+| Saque de R$ 150, sem conta de destino | Aprovada | 0,0 |
 
-O último caso mostra que o modelo não bloqueia todo valor redondo. Ele considera também o valor e a conta de destino.
+Os dois primeiros casos seguem os dois padrões de golpe encontrados na Parte 2. O quarto caso confirma que uma transação sem conta de destino, como um saque, passa pela função sem erro e é tratada como "não se aplica".
 
 ## Bônus
 
