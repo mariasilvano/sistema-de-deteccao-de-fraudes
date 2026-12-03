@@ -2,6 +2,8 @@
 
 Projeto 3 da Trilha de Dados e IA do Banco Elas, Equipe 9. Neste projeto treinamos um modelo em Python para reconhecer transações suspeitas nos dados da nossa equipe. O trabalho segue as 5 partes do enunciado, mais o bônus.
 
+[![Abrir no Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/mariasilvano/sistema-de-deteccao-de-fraudes/blob/main/ml/Sistema__de_deteccao_de_fraudes.ipynb)
+
 ## Dados
 
 `ml/transacoes_equipe_08.csv` tem 1.298 transações simuladas, de maio a outubro de 2026. Cada linha traz o valor, o saldo antes da operação, o tipo e a modalidade, dados da conta de destino e a coluna `suspeita`, que vale 1 quando a fraude foi confirmada.
