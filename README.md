@@ -78,12 +78,23 @@ Treinamos uma Árvore de Decisão (`max_depth=4`). Cada nó faz uma pergunta sob
 flowchart TD
     A{"Valor redondo?"} -- não --> B{"Destino novo?"}
     A -- sim --> C{"Valor acima de R$ 1.250?"}
-    B -- não --> D["Aprova (1 fraude em 759)"]
+
     B -- sim --> E{"Conta de destino com mais de 18 dias?"}
-    E -- não --> F["Bloqueia (10 fraudes em 10)"]
-    E -- sim --> G["Aprova (0 fraudes em 92)"]
-    C -- não --> H["Aprova (1 fraude em 14)"]
-    C -- sim --> I["Bloqueia (23 fraudes em 23)"]
+    E -- não --> F["Bloqueia"]
+    E -- sim --> G["Aprova"]
+
+    B -- não --> D{"Categoria 'contas'?"}
+    D -- não --> H["Aprova"]
+    D -- sim --> I{"Conta de destino com mais de 2.878 dias?"}
+    I -- não --> J["Aprova"]
+    I -- sim --> K["Bloqueia"]
+
+    C -- não --> L{"Conta de destino com mais de 339 dias?"}
+    C -- sim --> M["Bloqueia"]
+    L -- sim --> N["Aprova"]
+    L -- não --> O{"Tipo conta corrente?"}
+    O -- não --> P["Bloqueia"]
+    O -- sim --> Q["Aprova"]
 ```
 
 No teste, a árvore identificou 14 das 16 fraudes e bloqueou 1 transação legítima. Como régua, usamos um modelo que sempre responde "normal": ele acerta 96% das vezes e não pega nenhuma fraude. Por isso olhamos precisão e recall, e não a acurácia.
