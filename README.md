@@ -76,17 +76,17 @@ Treinamos uma Árvore de Decisão (`max_depth=4`). Cada nó faz uma pergunta sob
 
 ```mermaid
 flowchart TD
-    A{"Valor redondo?"} -- não --> B{"É Pix?"}
+    A{"Valor redondo?"} -- não --> B{"Destino novo?"}
     A -- sim --> C{"Valor acima de R$ 1.250?"}
-    B -- não --> D["Aprova (0 fraudes em 400)"]
+    B -- não --> D["Aprova (1 fraude em 759)"]
     B -- sim --> E{"Conta de destino com mais de 18 dias?"}
     E -- não --> F["Bloqueia (10 fraudes em 10)"]
-    E -- sim --> G["Aprova (2 fraudes em 451)"]
+    E -- sim --> G["Aprova (0 fraudes em 92)"]
     C -- não --> H["Aprova (1 fraude em 14)"]
     C -- sim --> I["Bloqueia (23 fraudes em 23)"]
 ```
 
-No teste, a árvore identificou 14 das 16 fraudes e não bloqueou nenhuma transação legítima. Como régua, usamos um modelo que sempre responde "normal": ele acerta 96% das vezes e não pega nenhuma fraude. Por isso olhamos precisão e recall, e não a acurácia.
+No teste, a árvore identificou 14 das 16 fraudes e bloqueou 1 transação legítima. Como régua, usamos um modelo que sempre responde "normal": ele acerta 96% das vezes e não pega nenhuma fraude. Por isso olhamos precisão e recall, e não a acurácia.
 
 | Métrica | O que mede |
 |---|---|
@@ -100,10 +100,10 @@ Com 52 fraudes, uma única divisão de teste pode enganar. Usamos validação cr
 | Modelo | Precisão | Recall |
 |---|---|---|
 | Árvore de Decisão | 0,942 | 0,904 |
-| Floresta Aleatória | 1,000 | 0,845 |
-| Árvore sem `valor_redondo` | 0,895 | 0,687 |
+| Floresta Aleatória | 0,982 | 0,867 |
+| Árvore sem `valor_redondo` | 0,876 | 0,824 |
 
-Sem `valor_redondo`, o recall da Árvore cai de 0,904 para 0,687, ou seja, ela passa a deixar escapar cerca de 1 em cada 3 fraudes. Esse número mostra que a investigação da Parte 2 valeu a pena.
+Sem `valor_redondo`, o recall da Árvore cai de 0,904 para 0,824, ou seja, ela passa a deixar escapar cerca de 1 em cada 6 fraudes. Esse número mostra que a investigação da Parte 2 valeu a pena.
 
 Escolhemos a Árvore como modelo oficial, pelo recall. No nosso golpe saem de R$ 1.000 a R$ 5.000 de uma vez, e esse dinheiro é difícil de recuperar. Bloquear uma cliente honesta é um incômodo: ela confirma a operação e segue. As regras da árvore também podem ser lidas, o que ajuda a explicar cada bloqueio.
 
@@ -119,8 +119,8 @@ Testamos com quatro transações:
 |---|---|---|
 | Pix de R$ 3.000 (valor redondo) para conta de 45 dias | Bloqueada | 1,0 |
 | Pix de R$ 482,74 para conta criada há 2 dias | Bloqueada | 1,0 |
-| Pix de R$ 172,92 de mercado para conta de 495 dias | Aprovada | 0,0032 |
-| Saque de R$ 150, sem conta de destino | Aprovada | 0,0 |
+| Pix de R$ 172,92 de mercado para conta de 495 dias | Aprovada | 0,0 |
+| Saque de R$ 150, sem conta de destino | Aprovada | 0,0308 |
 
 Os dois primeiros casos seguem os dois padrões de golpe encontrados na Parte 2. O quarto caso confirma que uma transação sem conta de destino, como um saque, passa pela função sem erro e é tratada como "não se aplica".
 
@@ -149,9 +149,9 @@ A Regressão Logística não faz perguntas. Cada coluna recebe um peso, o modelo
 
 ```mermaid
 flowchart LR
-    V["Valor alto: +1,08"] --> S["Soma dos pontos"]
-    C["Conta de destino antiga: -1,32"] --> S
-    B["Saldo alto: -1,01"] --> S
+    V["Valor alto: +0,93"] --> S["Soma dos pontos"]
+    C["Valor redondo: +0,53"] --> S
+    B["Saldo alto: -1,07"] --> S
     S --> N["Nota de 0 a 1"]
 ```
 
@@ -162,16 +162,16 @@ Rodamos os dois modelos novos na mesma validação cruzada da Parte 4.
 | Modelo | Precisão | Recall |
 |---|---|---|
 | Árvore de Decisão | 0,942 | 0,904 |
-| Floresta Aleatória balanceada | 1,000 | 0,865 |
-| Floresta Aleatória | 1,000 | 0,845 |
-| Regressão Logística com escala | 0,864 | 0,635 |
+| Floresta Aleatória | 0,982 | 0,867 |
+| Floresta Aleatória balanceada | 0,924 | 0,847 |
+| Regressão Logística com escala | 0,871 | 0,655 |
 
 ```mermaid
 xychart-beta
     title "Recall na validação cruzada"
-    x-axis ["Árvore", "Floresta balanceada", "Floresta", "Regressão logística"]
+    x-axis ["Árvore", "Floresta", "Floresta balanceada", "Regressão logística"]
     y-axis "Recall" 0 --> 1
-    bar [0.904, 0.865, 0.845, 0.635]
+    bar [0.904, 0.867, 0.847, 0.655]
 ```
 
 Nenhum supera o recall da Árvore. Nossa explicação para o pior resultado da Regressão Logística é que ela trata cada coluna por conta própria, e o nosso golpe é uma combinação de pistas (valor redondo, destino novo e faixa de valor). Árvores representam esse tipo de combinação com perguntas encadeadas.
@@ -182,11 +182,11 @@ O limiar é a nota de corte para bloquear. Baixar o limiar deixa o banco mais ri
 
 | Limiar | Árvore: fraudes que passaram | Árvore: alarmes falsos | Floresta: fraudes que passaram | Floresta: alarmes falsos |
 |---|---|---|---|---|
-| 0,5 | 5 | 3 | 7 | 0 |
-| 0,3 | 5 | 3 | 4 | 5 |
-| 0,1 | 5 | 10 | 4 | 34 |
+| 0,5 | 5 | 3 | 7 | 1 |
+| 0,3 | 5 | 3 | 4 | 7 |
+| 0,1 | 5 | 3 | 4 | 33 |
 
-Na Árvore, baixar o limiar só cria alarmes falsos. Ela tem poucas folhas e cada folha dá uma nota fixa, então quase nenhuma transação fica com nota entre 0,1 e 0,5. Na Floresta a nota é uma média de 100 votos e muda aos poucos, por isso o limiar faz diferença. Mantivemos a Árvore com limiar 0,5. A Floresta com 0,3 pega uma fraude a mais e gera dois alarmes falsos a mais, uma diferença pequena para abrir mão de regras que podem ser lidas.
+Na Árvore, baixar o limiar não muda o resultado: nos três limiares passam 5 fraudes e ocorrem 3 alarmes falsos. Ela tem poucas folhas e cada folha dá uma nota fixa, então quase nenhuma transação fica com nota entre 0,1 e 0,5. Na Floresta a nota é uma média de 100 votos e muda aos poucos, por isso o limiar faz diferença. Mantivemos a Árvore com limiar 0,5. A Floresta com 0,3 pega uma fraude a mais e gera quatro alarmes falsos a mais, uma diferença pequena para abrir mão de regras que podem ser lidas.
 
 ## Como executar
 
@@ -194,7 +194,7 @@ Abra `Sistema__de_deteccao_de_fraudes.ipynb` no Google Colab e use Ambiente de e
 
 ## Limitações e próximos passos
 
-A base tem 52 fraudes, então os números variam de uma divisão para outra, e o modelo conhece apenas o golpe desta base. Próximo passo: testar `destino_novo` no treino, já que foi a pista mais forte da investigação.
+A base tem 52 fraudes, então os números variam de uma divisão para outra, e o modelo conhece apenas o golpe desta base. Próximo passo: combinar `idade_conta_destino_dias` com o horário da transação, extraído de `data_hora`.
 
 ## Equipe
 
